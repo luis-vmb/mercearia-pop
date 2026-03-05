@@ -1,0 +1,83 @@
+// ============================================================
+//  Mercearia Popular — schema.prisma
+//  Entidades: Usuario, Produto, Cliente, Venda, ItensVenda
+// ============================================================
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider  = "prisma-client-py"
+  interface = "sync"
+  output    = "../.venv/Lib/site-packages/prisma"
+}
+
+// ------------------------------------------------------------------
+//  USUÁRIO (para login básico)
+// ------------------------------------------------------------------
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  login     String   @unique  // Deve ser único no sistema
+  senha     String            // Senha em texto plano (sem criptografia)
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+// ------------------------------------------------------------------
+//  PRODUTO
+// ------------------------------------------------------------------
+model Produto {
+  id        Int        @id @default(autoincrement())
+  nome      String
+  preco     Float
+  estoque   Int
+  createdAt DateTime   @default(now())
+
+  itens     ItensVenda[]
+}
+
+// ------------------------------------------------------------------
+//  CLIENTE (quem compra na mercearia)
+// ------------------------------------------------------------------
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  telefone  String?
+  cpf       String?
+  createdAt DateTime @default(now())
+
+  vendas    Venda[]              // Um cliente pode ter várias vendas
+}
+
+// ------------------------------------------------------------------
+//  VENDA (atualizado: agora tem cliente)
+// ------------------------------------------------------------------
+model Venda {
+  id        Int        @id @default(autoincrement())
+  total     Float
+  createdAt DateTime   @default(now())
+
+  // Chave estrangeira (opcional — pode vender sem identificar o cliente)
+  clienteId Int?
+  cliente   Cliente?   @relation(fields: [clienteId], references: [id])
+
+  itens     ItensVenda[]
+}
+
+// ------------------------------------------------------------------
+//  ITENS DE VENDA (sem alterações)
+// ------------------------------------------------------------------
+model ItensVenda {
+  id         Int     @id @default(autoincrement())
+  quantidade Int
+  precoUni   Float
+
+  produtoId  Int
+  vendaId    Int
+
+  produto    Produto @relation(fields: [produtoId], references: [id])
+  venda      Venda   @relation(fields: [vendaId],   references: [id])
+}

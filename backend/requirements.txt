@@ -1,0 +1,9 @@
+# Servidor web
+flask
+flask-cors
+
+# ORM do banco de dados
+prisma
+
+# Variáveis de ambiente (.env)
+python-dotenv

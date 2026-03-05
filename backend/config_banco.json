@@ -1,0 +1,8 @@
+{
+  "provider": "postgresql",
+  "host": "localhost",
+  "porta": "5432",
+  "banco": "mercearia_pop",
+  "usuario": "postgres",
+  "senha": "#abc123#"
+}
